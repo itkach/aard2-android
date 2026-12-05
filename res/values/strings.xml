@@ -32,6 +32,15 @@
     <string name="action_text_size">Text size</string>
     <string name="action_reset">Reset</string>
     <string name="action_select_style">Style...</string>
+    <string name="action_read_aloud">Read aloud</string>
+    <string name="action_stop_reading">Stop reading</string>
+    <string name="action_pause_reading">Pause reading</string>
+    <string name="action_resume_reading">Resume reading</string>
+    <string name="action_next_paragraph">Next paragraph</string>
+    <string name="action_previous_paragraph">Previous paragraph</string>
+    <string name="action_show_reading">Back to what\'s being read</string>
+    <string name="msg_tts_unavailable">Text-to-speech isn\'t available</string>
+    <string name="msg_tts_no_voice">No text-to-speech voice for %1$s</string>
     <string name="select_style">Select style</string>
     <string name="default_style_title">Default</string>
     <string name="subtitle_settings">Settings</string>

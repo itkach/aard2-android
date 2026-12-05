@@ -53,6 +53,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.ImageButton;
 import android.widget.PopupWindow;
 import android.widget.Toast;
 import com.google.android.material.button.MaterialButton;
@@ -155,6 +156,10 @@ public class ArticleCollectionActivity extends AppCompatActivity {
     private void onArticleScrolled(View v, int scrollY) {
         if (articleCollectionPagerAdapter == null
                 || v != articleCollectionPagerAdapter.getPrimaryWebView()) {
+            return;
+        }
+        // The read-aloud bar has the bottom of the screen while it's up.
+        if (readAloudBar.getVisibility() == View.VISIBLE) {
             return;
         }
         long now = SystemClock.uptimeMillis();
@@ -415,6 +420,10 @@ public class ArticleCollectionActivity extends AppCompatActivity {
     private MenuItem miBookmark;
     private Drawable icBookmark;
     private Drawable icBookmarkO;
+    // Created on first use, so the speech engine starts only if it's needed.
+    private ReadAloud readAloud;
+    private View readAloudBar;
+    private ImageButton readAloudPlay;
 
 
     class ToBlobWithFragment implements ToBlob {
@@ -516,6 +525,7 @@ public class ArticleCollectionActivity extends AppCompatActivity {
         exitFullScreenFab.setImageDrawable(IconMaker.make(this, IconMaker.IC_COMPRESS, 20,
                 themeColor(com.google.android.material.R.attr.colorOnPrimaryContainer)));
         exitFullScreenFab.setOnClickListener(v -> exitFullScreen());
+        setupReadAloudBar();
         // Apply full-screen from the first frame (covers the loading screen too,
         // so opening an article in full-screen doesn't flash the toolbar): on if
         // the user turned it on explicitly, or if we're in landscape.
@@ -628,6 +638,8 @@ public class ArticleCollectionActivity extends AppCompatActivity {
                         // The new page has its own scroll position; drop the
                         // button and any pending show/hide from the old one.
                         resetFab();
+                        // Reading is of the page it was started on.
+                        stopReading();
                         ArticleWebView webView = articleCollectionPagerAdapter.getWebView(position);
                         if (webView != null) {
                             webView.applyTextZoomPref();
@@ -1117,8 +1129,19 @@ public class ArticleCollectionActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onStop() {
+        super.onStop();
+        if (readAloud != null) {
+            readAloud.pause();
+        }
+    }
+
+    @Override
     protected void onDestroy() {
         onDestroyCalled = true;
+        if (readAloud != null) {
+            readAloud.shutdown();
+        }
         if (viewPager != null) {
             viewPager.setAdapter(null);
         }
@@ -1269,6 +1292,13 @@ public class ArticleCollectionActivity extends AppCompatActivity {
             }
             return true;
         }
+        if (itemId == R.id.action_read_aloud) {
+            if (readAloud == null) {
+                readAloud = new ReadAloud(this, this::onReadAloudStateChanged);
+            }
+            readAloud.start(webView);
+            return true;
+        }
         if (itemId == R.id.action_text_size) {
             showTextSizePopup(webView);
             return true;
@@ -1392,9 +1422,64 @@ public class ArticleCollectionActivity extends AppCompatActivity {
         }
     }
 
+    private boolean isReading() {
+        return readAloud != null && readAloud.getState() == ReadAloud.PLAYING;
+    }
+
+    private void setupReadAloudBar() {
+        readAloudBar = findViewById(R.id.read_aloud_bar);
+        readAloudBar.setAlpha(FAB_ALPHA);
+        readAloudButton(R.id.read_aloud_return, IconMaker.IC_RETURN, () -> readAloud.reveal());
+        readAloudButton(R.id.read_aloud_back, IconMaker.IC_SKIP_BACK, () -> readAloud.skipBack());
+        readAloudButton(R.id.read_aloud_forward, IconMaker.IC_SKIP_FORWARD, () -> readAloud.skipForward());
+        readAloudButton(R.id.read_aloud_stop, IconMaker.IC_CLOSE, () -> readAloud.stop());
+        readAloudPlay = readAloudButton(R.id.read_aloud_play, IconMaker.IC_PAUSE, () -> {
+            if (readAloud.getState() == ReadAloud.PLAYING) {
+                readAloud.pause();
+            } else {
+                readAloud.resume();
+            }
+        });
+    }
+
+    private ImageButton readAloudButton(int id, IconMaker.Glyph glyph, Runnable action) {
+        ImageButton button = findViewById(id);
+        setReadAloudIcon(button, glyph);
+        button.setOnClickListener(v -> action.run());
+        return button;
+    }
+
+    private void setReadAloudIcon(ImageButton button, IconMaker.Glyph glyph) {
+        button.setImageDrawable(IconMaker.make(this, glyph, 22,
+                themeColor(com.google.android.material.R.attr.colorOnSurface)));
+    }
+
+    private void onReadAloudStateChanged(int state) {
+        if (state == ReadAloud.IDLE) {
+            readAloudBar.setVisibility(View.GONE);
+            return;
+        }
+        if (readAloudBar.getVisibility() != View.VISIBLE) {
+            resetFab();
+            readAloudBar.setVisibility(View.VISIBLE);
+        }
+        boolean playing = state == ReadAloud.PLAYING;
+        setReadAloudIcon(readAloudPlay, playing ? IconMaker.IC_PAUSE : IconMaker.IC_PLAY);
+        readAloudPlay.setContentDescription(getString(
+                playing ? R.string.action_pause_reading : R.string.action_resume_reading));
+    }
+
+    private void stopReading() {
+        if (readAloud != null) {
+            readAloud.stop();
+        }
+    }
+
+    // While reading aloud the volume buttons set the speech volume, as they
+    // would for any other audio.
     private boolean useVolumeForNav() {
         Application app = (Application)getApplication();
-        return app.useVolumeForNav();
+        return app.useVolumeForNav() && !isReading();
     }
 
 

@@ -76,6 +76,11 @@ class IconMaker {
     static final Glyph IC_EXPAND = regular('\ue1d0');        // corners-out (enter full screen)
     static final Glyph IC_FOLDER_OPEN = regular('\ue256');   // folder-open (open dictionary file)
     static final Glyph IC_CLOSE = regular('\ue4f6');         // x (close/remove dictionary)
+    static final Glyph IC_PLAY = regular('\ue3d0');          // play (read aloud)
+    static final Glyph IC_PAUSE = regular('\ue39e');         // pause
+    static final Glyph IC_SKIP_BACK = regular('\ue5a4');     // skip-back (previous paragraph)
+    static final Glyph IC_SKIP_FORWARD = regular('\ue5a6');  // skip-forward (next paragraph)
+    static final Glyph IC_RETURN = regular('\ue08a');        // arrow-u-up-left (back to what's being read)
 
     static FontDrawable make(Context context, Glyph g, int sizeDp, int color) {
         FontDrawable drawable = new FontDrawable.Builder(context, g.code, g.font)

@@ -30,6 +30,8 @@
 #     e6ee text-aa               e1ee dice-five           e30c magnifying-glass
 #     e270 gear                 e444 sort-ascending      e446 sort-descending
 #     e45e square               e4a6 trash               e23e fingerprint
+#     e3d0 play                 e39e pause               e5a4 skip-back
+#     e5a6 skip-forward         e08a arrow-u-up-left
 #
 #   fill()    -> Phosphor-Fill.ttf (filled)
 #     e0ea bookmark-simple (same codepoint as the outline one, different font file)
@@ -43,7 +45,7 @@ PH_DIR="${1:-$HOME/Downloads/phosphor-icons}"
 case "$PH_DIR" in /*) ;; *) PH_DIR="$PWD/$PH_DIR" ;; esac
 cd "$(dirname "$0")/.."
 
-REG_CODES="e3d4,e136,e13c,e3de,e0ea,e186,e19a,e4f6,e1ce,e54a,e0e2,eae2,e4e0,e1d0,e5de,e230,e266,e256,e1a0,e0b4,e6ee,e1ee,e30c,e270,e444,e446,e45e,e4a6,e23e"
+REG_CODES="e3d4,e136,e13c,e3de,e0ea,e186,e19a,e4f6,e1ce,e54a,e0e2,eae2,e4e0,e1d0,e5de,e230,e266,e256,e1a0,e0b4,e6ee,e1ee,e30c,e270,e444,e446,e45e,e4a6,e23e,e3d0,e39e,e5a4,e5a6,e08a"
 FILL_CODES="e0ea,e4e0"
 
 REG_SRC="$PH_DIR/Fonts/regular/Phosphor.ttf"

@@ -121,6 +121,57 @@
             app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Aard2.Fab"
             app:elevation="3dp" />
 
+        <!-- Read-aloud controls, shown while an article is being read or reading
+             is paused: back to what's being read, previous paragraph,
+             play/pause, next paragraph, stop. Overlaid bottom-center and
+             semi-transparent like the floating buttons; the scroll-to-top button
+             stays hidden while it's up. -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/read_aloud_bar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_margin="16dp"
+            android:visibility="gone"
+            app:cardCornerRadius="28dp"
+            app:cardElevation="6dp">
+
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingLeft="4dp"
+                android:paddingRight="4dp">
+
+                <ImageButton
+                    android:id="@+id/read_aloud_return"
+                    style="@style/Widget.Aard2.ReadAloudButton"
+                    android:contentDescription="@string/action_show_reading" />
+
+                <ImageButton
+                    android:id="@+id/read_aloud_back"
+                    style="@style/Widget.Aard2.ReadAloudButton"
+                    android:contentDescription="@string/action_previous_paragraph" />
+
+                <ImageButton
+                    android:id="@+id/read_aloud_play"
+                    style="@style/Widget.Aard2.ReadAloudButton"
+                    android:contentDescription="@string/action_pause_reading" />
+
+                <ImageButton
+                    android:id="@+id/read_aloud_forward"
+                    style="@style/Widget.Aard2.ReadAloudButton"
+                    android:contentDescription="@string/action_next_paragraph" />
+
+                <ImageButton
+                    android:id="@+id/read_aloud_stop"
+                    style="@style/Widget.Aard2.ReadAloudButton"
+                    android:contentDescription="@string/action_stop_reading" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
     </FrameLayout>
 
     <!-- Bottom-edge strip filling the navigation-bar inset (height set at runtime

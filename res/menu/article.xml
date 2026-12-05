@@ -28,6 +28,11 @@
           app:showAsAction="ifRoom"
         />
 
+    <item android:id="@+id/action_read_aloud"
+          android:title="@string/action_read_aloud"
+          app:showAsAction="never"
+        />
+
     <item android:id="@+id/action_load_remote_content"
         android:title="@string/action_load_remote_content"
         app:showAsAction="never"

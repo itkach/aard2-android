@@ -165,4 +165,13 @@
         <item name="cornerSize">50%</item>
     </style>
 
+    <!-- A button in the read-aloud bar: an icon (set at runtime) with a
+         borderless ripple. -->
+    <style name="Widget.Aard2.ReadAloudButton" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:scaleType">center</item>
+    </style>
+
 </resources>

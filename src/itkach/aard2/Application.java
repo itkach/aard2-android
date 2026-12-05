@@ -74,6 +74,7 @@ public class Application extends android.app.Application {
     static String jsSetUserStyle;
     static String jsSetCannedStyle;
     static String jsProbeColors;
+    static String jsReadAloud;
 
     private static final String PREF                    = "app";
     // Shared by ArticleWebView (text zoom, remote-content policy, and
@@ -142,6 +143,8 @@ public class Application extends android.app.Application {
             jsSetCannedStyle = readTextFile(is, 0);
             is = getAssets().open("probecolors.js");
             jsProbeColors = readTextFile(is, 0);
+            is = getAssets().open("readaloud.js");
+            jsReadAloud = readTextFile(is, 0);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
