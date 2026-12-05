@@ -77,6 +77,15 @@ is missing a quantity used in that language, otherwise the app will crash
 <string name="setting_ui_theme_light">Chiaro</string>
 <string name="setting_ui_theme_dark">Scuro</string>
 <string name="setting_ui_theme_system">Come il dispositivo</string>
+<string name="action_read_aloud">Leggi ad alta voce</string>
+    <string name="action_stop_reading">Interrompi la lettura</string>
+    <string name="action_pause_reading">Metti in pausa la lettura</string>
+    <string name="action_resume_reading">Riprendi la lettura</string>
+    <string name="action_next_paragraph">Paragrafo successivo</string>
+    <string name="action_previous_paragraph">Paragrafo precedente</string>
+    <string name="action_show_reading">Torna al punto in lettura</string>
+    <string name="msg_tts_unavailable">La sintesi vocale non è disponibile</string>
+    <string name="msg_tts_no_voice">Nessuna voce di sintesi disponibile: %1$s</string>
 <string name="action_load_remote_content">Carica contenuto remoto</string>
 <string name="setting_use_volume_for_nav">Usare i tasti del volume per la navigazione</string>
 <string name="setting_auto_fullscreen_landscape">Passare automaticamente a schermo intero in orizzontale</string>

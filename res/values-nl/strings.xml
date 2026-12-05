@@ -79,6 +79,15 @@
     <string name="setting_ui_theme_light">Licht</string>
     <string name="setting_ui_theme_dark">Donker</string>
     <string name="setting_ui_theme_system">Zelfde als apparaat</string>
+    <string name="action_read_aloud">Voorlezen</string>
+    <string name="action_stop_reading">Voorlezen stoppen</string>
+    <string name="action_pause_reading">Voorlezen pauzeren</string>
+    <string name="action_resume_reading">Voorlezen hervatten</string>
+    <string name="action_next_paragraph">Volgende alinea</string>
+    <string name="action_previous_paragraph">Vorige alinea</string>
+    <string name="action_show_reading">Terug naar wat wordt voorgelezen</string>
+    <string name="msg_tts_unavailable">Tekst-naar-spraak is niet beschikbaar</string>
+    <string name="msg_tts_no_voice">Geen tekst-naar-spraakstem voor %1$s</string>
     <string name="action_load_remote_content">Externe inhoud laden</string>
     <string name="auto_style_title">Automatisch</string>
     <string name="setting_use_volume_for_nav">Volumeknoppen gebruiken voor navigatie</string>

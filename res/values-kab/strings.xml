@@ -97,6 +97,15 @@
     <string name="setting_ui_theme_light">Aceɛlal</string>
     <string name="setting_ui_theme_dark">Aberkan</string>
     <string name="setting_ui_theme_system">Am wakken i yella deg yibenk</string>
+    <string name="action_read_aloud">Ɣeṛ s ṣṣut ɛlayen</string>
+    <string name="action_stop_reading">Seḥbes taɣuṛi</string>
+    <string name="action_pause_reading">Asteɛfu n tɣuṛi</string>
+    <string name="action_resume_reading">Kemmel taɣuṛi</string>
+    <string name="action_next_paragraph">Taseddaṛt d-iteddun</string>
+    <string name="action_previous_paragraph">Taseddaṛt n deffir</string>
+    <string name="action_show_reading">Uɣal ɣer tɣuṛi</string>
+    <string name="msg_tts_unavailable">Ulac tasemlilt n taɣect</string>
+    <string name="msg_tts_no_voice">Ulac taɣect: %1$s</string>
     <string name="action_load_remote_content">Sserked agbur anmeggag</string>
     <string name="auto_style_title">Awurman</string>
     <string name="setting_use_volume_for_nav">Seqdec tiqeffalin n ubleɣ akken ad tinigeḍ</string>

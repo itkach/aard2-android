@@ -76,6 +76,15 @@
     <string name="setting_ui_theme_light">Hell</string>
     <string name="setting_ui_theme_dark">Dunkel</string>
     <string name="setting_ui_theme_system">Wie auf dem Gerät</string>
+    <string name="action_read_aloud">Vorlesen</string>
+    <string name="action_stop_reading">Vorlesen beenden</string>
+    <string name="action_pause_reading">Vorlesen pausieren</string>
+    <string name="action_resume_reading">Vorlesen fortsetzen</string>
+    <string name="action_next_paragraph">Nächster Absatz</string>
+    <string name="action_previous_paragraph">Vorheriger Absatz</string>
+    <string name="action_show_reading">Zurück zur vorgelesenen Stelle</string>
+    <string name="msg_tts_unavailable">Sprachausgabe ist nicht verfügbar</string>
+    <string name="msg_tts_no_voice">Keine Sprachausgabe-Stimme für %1$s</string>
     <string name="action_load_remote_content">Lade externen Inhalt</string>
     <string name="setting_use_volume_for_nav">Lautstärketasten für die Navigation verwenden</string>
     <string name="setting_auto_fullscreen_landscape">Im Querformat automatisch in den Vollbildmodus wechseln</string>

@@ -79,6 +79,15 @@
     <string name="setting_ui_theme_light">Clair</string>
     <string name="setting_ui_theme_dark">Sombre</string>
     <string name="setting_ui_theme_system">Comme l\'appareil</string>
+    <string name="action_read_aloud">Lire à voix haute</string>
+    <string name="action_stop_reading">Arrêter la lecture</string>
+    <string name="action_pause_reading">Mettre la lecture en pause</string>
+    <string name="action_resume_reading">Reprendre la lecture</string>
+    <string name="action_next_paragraph">Paragraphe suivant</string>
+    <string name="action_previous_paragraph">Paragraphe précédent</string>
+    <string name="action_show_reading">Revenir au passage en cours de lecture</string>
+    <string name="msg_tts_unavailable">La synthèse vocale n\'est pas disponible</string>
+    <string name="msg_tts_no_voice">Aucune voix de synthèse disponible : %1$s</string>
     <string name="action_load_remote_content">Charger le contenu extérieur</string>
     <string name="auto_style_title">Auto</string>
     <string name="setting_use_volume_for_nav">Utiliser les boutons du volume +/- pour haut/bas</string>

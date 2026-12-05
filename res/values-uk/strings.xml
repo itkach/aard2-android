@@ -72,6 +72,15 @@
     <string name="setting_ui_theme_system">Як на пристрої</string>
     <string name="setting_ui_theme_light">Світлий</string>
     <string name="article_collection_invalid_link">Некоректне посилання</string>
+    <string name="action_read_aloud">Читати вголос</string>
+    <string name="action_stop_reading">Зупинити читання</string>
+    <string name="action_pause_reading">Призупинити читання</string>
+    <string name="action_resume_reading">Продовжити читання</string>
+    <string name="action_next_paragraph">Наступний абзац</string>
+    <string name="action_previous_paragraph">Попередній абзац</string>
+    <string name="action_show_reading">Повернутися до місця читання</string>
+    <string name="msg_tts_unavailable">Синтез мовлення недоступний</string>
+    <string name="msg_tts_no_voice">Немає голосу для синтезу мовлення: %1$s</string>
     <string name="action_load_remote_content">Завантажити віддалений контент</string>
     <string name="setting_use_volume_for_nav">Використовувати кнопки гучності для навігації</string>
     <string name="setting_auto_fullscreen_landscape">Автоматично переходити в повноекранний режим в альбомній орієнтації</string>

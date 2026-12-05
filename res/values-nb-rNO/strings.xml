@@ -80,6 +80,15 @@
     <string name="setting_ui_theme_light">Lys</string>
     <string name="setting_ui_theme_dark">Mørk</string>
     <string name="setting_ui_theme_system">Som enheten</string>
+    <string name="action_read_aloud">Les høyt</string>
+    <string name="action_stop_reading">Stopp opplesingen</string>
+    <string name="action_pause_reading">Sett opplesingen på pause</string>
+    <string name="action_resume_reading">Fortsett opplesingen</string>
+    <string name="action_next_paragraph">Neste avsnitt</string>
+    <string name="action_previous_paragraph">Forrige avsnitt</string>
+    <string name="action_show_reading">Tilbake til det som leses</string>
+    <string name="msg_tts_unavailable">Tekst-til-tale er ikke tilgjengelig</string>
+    <string name="msg_tts_no_voice">Ingen tekst-til-tale-stemme for %1$s</string>
     <string name="action_load_remote_content">Last inn innhold fra annensteds hen</string>
     <string name="auto_style_title">Auto</string>
     <string name="setting_use_volume_for_nav">Bruk lydstyrkeknapper for navigasjon</string>
