@@ -10,6 +10,8 @@ import android.util.Log;
 import android.webkit.ValueCallback;
 import android.widget.Toast;
 
+import androidx.core.os.LocaleListCompat;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 
@@ -22,8 +24,9 @@ import java.util.Map;
 
 // Reads an article aloud with the device's text-to-speech engine, a sentence at
 // a time (see readaloud.js), starting from the first sentence on screen. Each
-// sentence is spoken in the voice for its lang attribute, or in the engine's
-// default voice when it has none or the engine has no voice for it. The
+// part of a sentence is spoken in the voice for its language (see
+// SpeechLanguages), or in the engine's default voice when it has none or the
+// engine has no voice for it. The
 // sentence being spoken is highlighted, and in it the word, where the engine
 // reports words, and the page follows it until the reader scrolls away.
 // Android's speech has no pause: pausing stops
@@ -49,6 +52,7 @@ class ReadAloud {
         final String text;
         final String lang;
         final int paragraph;
+        List<SpeechLanguages.Segment> segments;
 
         Sentence(String text, String lang, int paragraph) {
             this.text = text;
@@ -261,15 +265,53 @@ class ReadAloud {
             if (webView != collecting || state == IDLE) {
                 return;
             }
-            sentences = parseSentences(value);
-            if (sentences.isEmpty()) {
+            List<Sentence> collected = parseSentences(value);
+            if (collected.isEmpty()) {
                 stop();
                 return;
             }
-            if (state == PLAYING) {
-                playFromFirstVisible();
-            }
+            Context appContext = context.getApplicationContext();
+            List<String> userLangs = userLangs();
+            Util.runAsync(() -> {
+                segment(collected, SpeechLanguages.platformDetector(appContext), userLangs);
+                return collected;
+            }, segmented -> {
+                if (webView != collecting || state == IDLE) {
+                    return;
+                }
+                if (segmented == null) {
+                    stop();
+                    return;
+                }
+                sentences = segmented;
+                if (state == PLAYING) {
+                    playFromFirstVisible();
+                }
+            });
         });
+    }
+
+    private static List<String> userLangs() {
+        LocaleListCompat locales = LocaleListCompat.getAdjustedDefault();
+        List<String> langs = new ArrayList<>();
+        for (int i = 0; i < locales.size(); i++) {
+            langs.add(locales.get(i).toLanguageTag());
+        }
+        return langs;
+    }
+
+    private static void segment(List<Sentence> sentences, SpeechLanguages.Detector detector,
+                                List<String> userLangs) {
+        List<String> texts = new ArrayList<>();
+        List<String> langs = new ArrayList<>();
+        for (Sentence sentence : sentences) {
+            texts.add(sentence.text);
+            langs.add(sentence.lang);
+        }
+        Map<Integer, String> scriptLangs = SpeechLanguages.resolve(texts, langs, detector, userLangs);
+        for (Sentence sentence : sentences) {
+            sentence.segments = SpeechLanguages.segments(sentence.text, sentence.lang, scriptLangs);
+        }
     }
 
     private static List<Sentence> parseSentences(String json) {
@@ -321,17 +363,30 @@ class ReadAloud {
         js("'highlight', " + sentence + ", " + from + ", " + to, null);
     }
 
-    // Queues sentence number next, in pieces the engine accepts, with ids
-    // "session/sentence/offset of the piece in the sentence/1 if the last piece".
+    // Queues sentence number next, a segment at a time in its voice, in pieces
+    // the engine accepts, with ids "session/sentence/offset of the piece in the
+    // sentence/1 if the first piece/1 if the last piece". A sentence with
+    // nothing to say is queued as a moment of silence, so it's gone through
+    // like the others.
     private void enqueue() {
         Sentence sentence = sentences.get(next);
-        Locale locale = selectVoice(sentence.lang);
-        List<String> pieces = split(sentence.text, locale, TextToSpeech.getMaxSpeechInputLength());
-        int offset = 0;
-        for (int p = 0; p < pieces.size(); p++) {
-            String id = session + "/" + next + "/" + offset + "/" + (p == pieces.size() - 1 ? 1 : 0);
-            tts.speak(pieces.get(p), TextToSpeech.QUEUE_ADD, null, id);
-            offset += pieces.get(p).length();
+        List<SpeechLanguages.Segment> segments = sentence.segments;
+        if (segments.isEmpty()) {
+            tts.playSilentUtterance(1, TextToSpeech.QUEUE_ADD, session + "/" + next + "/0/1/1");
+        }
+        int max = TextToSpeech.getMaxSpeechInputLength();
+        for (int s = 0; s < segments.size(); s++) {
+            SpeechLanguages.Segment segment = segments.get(s);
+            Locale locale = selectVoice(segment.lang);
+            List<String> pieces = split(sentence.text.substring(segment.start, segment.end), locale, max);
+            int offset = segment.start;
+            for (int p = 0; p < pieces.size(); p++) {
+                boolean first = s == 0 && p == 0;
+                boolean last = s == segments.size() - 1 && p == pieces.size() - 1;
+                String id = session + "/" + next + "/" + offset + "/" + (first ? 1 : 0) + "/" + (last ? 1 : 0);
+                tts.speak(pieces.get(p), TextToSpeech.QUEUE_ADD, null, id);
+                offset += pieces.get(p).length();
+            }
         }
         next++;
     }
@@ -401,20 +456,21 @@ class ReadAloud {
         return pieces;
     }
 
-    // {sentence, offset of the piece, 1 if the last piece} of a current
-    // utterance, or null for one queued before the last start, stop or pause.
+    // {sentence, offset of the piece, 1 if the first piece, 1 if the last piece}
+    // of a current utterance, or null for one queued before the last start,
+    // stop or pause.
     private int[] parseId(String utteranceId) {
         String[] parts = utteranceId == null ? new String[0] : utteranceId.split("/");
-        if (parts.length != 4 || !parts[0].equals(String.valueOf(session)) || state != PLAYING) {
+        if (parts.length != 5 || !parts[0].equals(String.valueOf(session)) || state != PLAYING) {
             return null;
         }
-        return new int[]{Integer.parseInt(parts[1]),
-                Integer.parseInt(parts[2]), Integer.parseInt(parts[3])};
+        return new int[]{Integer.parseInt(parts[1]), Integer.parseInt(parts[2]),
+                Integer.parseInt(parts[3]), Integer.parseInt(parts[4])};
     }
 
     private void onUtteranceStart(String utteranceId) {
         int[] id = parseId(utteranceId);
-        if (id == null || id[1] != 0) {
+        if (id == null || id[2] != 1) {
             return;
         }
         current = id[0];
@@ -433,7 +489,7 @@ class ReadAloud {
 
     private void onUtteranceDone(String utteranceId) {
         int[] id = parseId(utteranceId);
-        if (id != null && id[0] == sentences.size() - 1 && id[2] == 1) {
+        if (id != null && id[0] == sentences.size() - 1 && id[3] == 1) {
             stop();
         }
     }

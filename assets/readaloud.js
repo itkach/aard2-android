@@ -289,7 +289,10 @@
   var sentences = [];
   var result = [];
   runs.forEach(function (run, r) {
-    segment(run.text, run.lang).forEach(function (s) {
+    // A line break in the text isn't the end of a sentence, a blank line is.
+    // Same length, so offsets in it are offsets in run.text.
+    var flat = run.text.replace(/\r/g, ' ').replace(/\n(?![^\S\n]*\n)/g, ' ');
+    segment(flat, run.lang).forEach(function (s) {
       // The sentence's text with whitespace collapsed, and for each of its
       // characters the offset in the run's text it comes from.
       var text = '';
