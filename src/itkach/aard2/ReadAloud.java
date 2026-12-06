@@ -31,7 +31,8 @@ import java.util.Map;
 // reports words, and the page follows it until the reader scrolls away.
 // Android's speech has no pause: pausing stops
 // the engine and remembers the sentence, and reading goes on from a sentence
-// again. Main thread only.
+// again. At the end of the article reading pauses, to go on from the
+// beginning. Main thread only.
 class ReadAloud {
 
     static final int IDLE = 0;
@@ -83,6 +84,8 @@ class ReadAloud {
     private List<Sentence> sentences = new ArrayList<>();
     // The sentence being spoken, or where reading paused.
     private int current;
+    // Whether reading paused at the end of the article.
+    private boolean ended;
     // The next sentence to queue with the engine.
     private int next;
     // Tells the callbacks of the last collect() apart from earlier ones.
@@ -124,8 +127,8 @@ class ReadAloud {
         setState(PAUSED);
     }
 
-    // Goes on from where reading paused if that's on screen, else from the first
-    // sentence on screen.
+    // Goes on from where reading paused if that's on screen, or from the
+    // beginning if it paused at the end; else from the first sentence on screen.
     void resume() {
         if (state != PAUSED) {
             return;
@@ -145,7 +148,7 @@ class ReadAloud {
                 return;
             }
             if ("true".equals(value)) {
-                playFrom(current);
+                playFrom(ended ? 0 : current);
             } else {
                 playFromFirstVisible();
             }
@@ -169,7 +172,7 @@ class ReadAloud {
                 return;
             }
         }
-        stop();
+        end();
     }
 
     // To the start of the paragraph being read, or of the one before if reading
@@ -180,6 +183,18 @@ class ReadAloud {
         }
         int start = paragraphStart(current);
         playFrom(start == current && start > 0 ? paragraphStart(start - 1) : start);
+    }
+
+    // Pauses at the last sentence.
+    private void end() {
+        session++;
+        if (ttsReady) {
+            tts.stop();
+        }
+        current = sentences.size() - 1;
+        ended = true;
+        highlight(current, -1, -1);
+        setState(PAUSED);
     }
 
     void stop() {
@@ -198,6 +213,7 @@ class ReadAloud {
         sentences = new ArrayList<>();
         current = 0;
         next = 0;
+        ended = false;
         setState(IDLE);
     }
 
@@ -375,6 +391,7 @@ class ReadAloud {
         session++;
         tts.stop();
         queuedLang = null;
+        ended = false;
         current = i;
         next = i;
         highlight(i, -1, -1);
@@ -515,7 +532,7 @@ class ReadAloud {
     private void onUtteranceDone(String utteranceId) {
         int[] id = parseId(utteranceId);
         if (id != null && id[0] == sentences.size() - 1 && id[3] == 1) {
-            stop();
+            end();
         }
     }
 
