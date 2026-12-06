@@ -6,9 +6,9 @@
   //     marked with a different lang attribute is split off from the text
   //     around it, so it can be spoken in its own voice. Sentences come from the
   //     browser's own segmentation for that language; paragraph numbers the
-  //     block a sentence is in. Text that isn't rendered - display: none,
-  //     visibility: hidden, the content of a closed <details> - is left out,
-  //     and so are note references (see isNoteRef).
+  //     block, or the line in it, a sentence starts in. Text that isn't
+  //     rendered - display: none, visibility: hidden, the content of a closed
+  //     <details> - is left out, and so are note references (see isNoteRef).
   //   'firstVisible' - the number of the first sentence on screen, or the last
   //     sentence if the screen is past them all.
   //   'isVisible' - whether sentence number index is on screen.
@@ -290,11 +290,7 @@
         continue;
       }
     } else if (!current || current.block !== block || current.lang !== lang) {
-      current = {
-        block: block, lang: lang, nodes: [], starts: [], text: '',
-        paragraph: current && current.block === block ? current.paragraph
-            : (current ? current.paragraph + 1 : 0)
-      };
+      current = {block: block, lang: lang, nodes: [], starts: [], text: ''};
       runs.push(current);
     }
     current.starts.push(current.text.length);
@@ -322,10 +318,26 @@
 
   var sentences = [];
   var result = [];
+  // A paragraph is a block, or a line of one: a sentence after a line break
+  // starts a new one. lineBreak is whether there's been one since the last
+  // sentence in the block, said whether the paragraph has a sentence yet.
+  var paragraph = -1;
+  var block = null;
+  var lineBreak = false;
+  var said = false;
   runs.forEach(function (run, r) {
-    // A line break in the text isn't the end of a sentence, a blank line is.
-    // Same length, so offsets in it are offsets in run.text.
-    var flat = run.text.replace(/\r/g, ' ').replace(/\n(?![^\S\n]*\n)/g, ' ');
+    if (run.block !== block) {
+      block = run.block;
+      paragraph++;
+      lineBreak = false;
+      said = false;
+    }
+    // Where the run's last sentence ends.
+    var end = 0;
+    // A line break ends a sentence, unless the next line starts with a
+    // lowercase letter: then it's a line wrapped in the middle of one. Same
+    // length, so offsets in it are offsets in run.text.
+    var flat = run.text.replace(/\r/g, ' ').replace(/\n(?=[^\S\n]*\p{Ll})/gu, ' ');
     segment(flat, run.lang).forEach(function (s) {
       // The sentence's text with whitespace collapsed, and for each of its
       // characters the offset in the run's text it comes from.
@@ -351,9 +363,21 @@
       if (!/[\p{L}\p{N}]/u.test(text)) {
         return;
       }
+      if (run.text.slice(end, map[0]).indexOf('\n') >= 0) {
+        lineBreak = true;
+      }
+      if (lineBreak && said) {
+        paragraph++;
+      }
+      lineBreak = false;
+      said = true;
+      end = map[map.length - 1] + 1;
       sentences.push({run: r, map: map});
-      result.push([text, run.lang, run.paragraph]);
+      result.push([text, run.lang, paragraph]);
     });
+    if (run.text.indexOf('\n', end) >= 0) {
+      lineBreak = true;
+    }
   });
   state.runs = runs;
   state.sentences = sentences;
