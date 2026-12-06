@@ -76,6 +76,7 @@
     <string name="action_show_reading">Вернуться к читаемому месту</string>
     <string name="msg_tts_unavailable">Синтез речи недоступен</string>
     <string name="msg_tts_no_voice">Нет голоса для синтеза речи: %1$s</string>
+    <string name="msg_nothing_to_read">Нечего читать</string>
     <string name="action_load_remote_content">Загрузить удалённый контент</string>
     <string name="setting_use_volume_for_nav">Использовать кнопки громкости для навигации</string>
     <string name="setting_auto_fullscreen_landscape">Автоматически переходить в полноэкранный режим в альбомной ориентации</string>

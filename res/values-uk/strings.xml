@@ -81,6 +81,7 @@
     <string name="action_show_reading">Повернутися до місця читання</string>
     <string name="msg_tts_unavailable">Синтез мовлення недоступний</string>
     <string name="msg_tts_no_voice">Немає голосу для синтезу мовлення: %1$s</string>
+    <string name="msg_nothing_to_read">Нічого читати</string>
     <string name="action_load_remote_content">Завантажити віддалений контент</string>
     <string name="setting_use_volume_for_nav">Використовувати кнопки гучності для навігації</string>
     <string name="setting_auto_fullscreen_landscape">Автоматично переходити в повноекранний режим в альбомній орієнтації</string>

@@ -9,7 +9,8 @@
   //     block a sentence is in. Text that isn't rendered - display: none,
   //     visibility: hidden, the content of a closed <details> - is left out,
   //     and so are note references (see isNoteRef).
-  //   'firstVisible' - the number of the first sentence on screen.
+  //   'firstVisible' - the number of the first sentence on screen, or the last
+  //     sentence if the screen is past them all.
   //   'isVisible' - whether sentence number index is on screen.
   //   'highlight' - highlights sentence number index, and in it the text from
   //     from to to (offsets in the sentence's text) if from isn't negative.
@@ -25,15 +26,16 @@
   // highlighted sentence, or the word in a sentence taller than most of the
   // screen.
 
-  // The DOM position of offset in a run's text. at the end of a text node
+  // The DOM position of offset in a run's text. At the end of a text node
   // and the start of the next one is the same offset; atEnd picks the former,
-  // so a range ending there doesn't reach into the next node.
+  // so a range ending there doesn't reach into the next node. An offset in a
+  // line break between nodes is at the start of the node after it.
   function position(run, offset, atEnd) {
     for (var k = 0; k < run.nodes.length; k++) {
       var start = run.starts[k];
       var end = start + run.nodes[k].length;
       if (atEnd ? offset <= end : offset < end) {
-        return [run.nodes[k], offset - start];
+        return [run.nodes[k], Math.max(0, offset - start)];
       }
     }
     var last = run.nodes[run.nodes.length - 1];
@@ -116,7 +118,7 @@
         return v;
       }
     }
-    return 0;
+    return Math.max(0, state.sentences.length - 1);
   }
 
   if (command === 'isVisible') {
@@ -245,12 +247,37 @@
     return marked ? marked.lang : '';
   }
 
+  // Whether newlines in el's text are line breaks; where white-space
+  // collapses them, they're spaces.
+  var keepsNewlines = new Map();
+
+  function isPreformatted(el) {
+    var cached = keepsNewlines.get(el);
+    if (cached === undefined) {
+      cached = /^(pre|pre-wrap|pre-line|break-spaces)$/.test(getComputedStyle(el).whiteSpace);
+      keepsNewlines.set(el, cached);
+    }
+    return cached;
+  }
+
+  // Text is gathered into runs of the same block and lang, with a newline for
+  // each <br>, which isn't in any text node, so run.starts has gaps there.
+  // Whitespace between elements, as in <b>cat</b> <i>dog</i>, goes into the
+  // run it's in, whatever its lang, keeping the words around it apart.
   var runs = [];
   var current = null;
-  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  var walker = document.createTreeWalker(document.body,
+      NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
   for (var node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      if (node.tagName === 'BR' && current && current.block === blockOf(node)
+          && isVisible(node)) {
+        current.text += '\n';
+      }
+      continue;
+    }
     var parent = node.parentElement;
-    if (!parent || SKIP[parent.tagName] || !node.nodeValue.trim() || !isVisible(parent)) {
+    if (!parent || SKIP[parent.tagName] || !isVisible(parent)) {
       continue;
     }
     var block = blockOf(parent);
@@ -258,7 +285,11 @@
       continue;
     }
     var lang = langOf(parent);
-    if (!current || current.block !== block || current.lang !== lang) {
+    if (!node.nodeValue.trim()) {
+      if (!current || current.block !== block) {
+        continue;
+      }
+    } else if (!current || current.block !== block || current.lang !== lang) {
       current = {
         block: block, lang: lang, nodes: [], starts: [], text: '',
         paragraph: current && current.block === block ? current.paragraph
@@ -268,7 +299,8 @@
     }
     current.starts.push(current.text.length);
     current.nodes.push(node);
-    current.text += node.nodeValue;
+    current.text += isPreformatted(parent) ? node.nodeValue
+        : node.nodeValue.replace(/[\r\n]/g, ' ');
   }
 
   var segmenters = {};

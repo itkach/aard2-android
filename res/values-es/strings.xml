@@ -88,6 +88,7 @@
     <string name="action_show_reading">Volver a lo que se está leyendo</string>
     <string name="msg_tts_unavailable">La síntesis de voz no está disponible</string>
     <string name="msg_tts_no_voice">No hay voz de síntesis disponible: %1$s</string>
+    <string name="msg_nothing_to_read">No hay nada que leer</string>
     <string name="action_load_remote_content">Load Remote Content</string>
     <string name="auto_style_title">Auto</string>
     <string name="setting_use_volume_for_nav">Usar botones de volumen para navegación</string>

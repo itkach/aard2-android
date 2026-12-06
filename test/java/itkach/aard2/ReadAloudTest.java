@@ -32,4 +32,14 @@ public class ReadAloudTest {
             assertTrue(piece.length() <= 6);
         }
     }
+
+    @Test
+    public void langsAreLanguageTagsOrNone() {
+        assertEquals("en-US", ReadAloud.languageTag("en-US"));
+        assertEquals("en-US", ReadAloud.languageTag("en_US"));
+        assertEquals("uk", ReadAloud.languageTag("uk"));
+        assertEquals("", ReadAloud.languageTag(""));
+        assertEquals("", ReadAloud.languageTag("und"));
+        assertEquals("", ReadAloud.languageTag("not a tag"));
+    }
 }

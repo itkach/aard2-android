@@ -85,6 +85,10 @@ class ReadAloud {
     private int current;
     // The next sentence to queue with the engine.
     private int next;
+    // Tells the callbacks of the last collect() apart from earlier ones.
+    private int collection;
+    // Whether the page's sentences are being collected.
+    private boolean collecting;
 
     ReadAloud(Context context, Listener listener) {
         this.context = context;
@@ -99,6 +103,8 @@ class ReadAloud {
     void start(ArticleWebView webView) {
         stop();
         this.webView = webView;
+        // A new page in it is a new article; the one being read is gone.
+        webView.setOnPageStarted(this::stop);
         setState(PLAYING);
         if (tts == null) {
             tts = new TextToSpeech(context.getApplicationContext(), this::onInit);
@@ -124,16 +130,18 @@ class ReadAloud {
         if (state != PAUSED) {
             return;
         }
+        setState(PLAYING);
         if (sentences.isEmpty()) {
-            // Paused before the article's sentences were in.
-            setState(PLAYING);
-            if (ttsReady) {
+            // Paused before the article's sentences were in: reading starts
+            // when they are.
+            if (ttsReady && !collecting) {
                 collect();
             }
             return;
         }
+        int resumed = session;
         js("'isVisible', " + current, value -> {
-            if (state != PAUSED) {
+            if (session != resumed) {
                 return;
             }
             if ("true".equals(value)) {
@@ -179,12 +187,17 @@ class ReadAloud {
             return;
         }
         js("'clear'", null);
+        webView.setOnPageStarted(null);
         webView = null;
         session++;
+        collection++;
+        collecting = false;
         if (ttsReady) {
             tts.stop();
         }
         sentences = new ArrayList<>();
+        current = 0;
+        next = 0;
         setState(IDLE);
     }
 
@@ -260,13 +273,15 @@ class ReadAloud {
     }
 
     private void collect() {
-        final ArticleWebView collecting = webView;
+        int mine = ++collection;
+        collecting = true;
         js("'collect'", value -> {
-            if (webView != collecting || state == IDLE) {
+            if (collection != mine) {
                 return;
             }
             List<Sentence> collected = parseSentences(value);
             if (collected.isEmpty()) {
+                Toast.makeText(context, R.string.msg_nothing_to_read, Toast.LENGTH_SHORT).show();
                 stop();
                 return;
             }
@@ -276,9 +291,10 @@ class ReadAloud {
                 segment(collected, SpeechLanguages.platformDetector(appContext), userLangs);
                 return collected;
             }, segmented -> {
-                if (webView != collecting || state == IDLE) {
+                if (collection != mine) {
                     return;
                 }
+                collecting = false;
                 if (segmented == null) {
                     stop();
                     return;
@@ -320,7 +336,7 @@ class ReadAloud {
             JSONArray array = new JSONArray(json);
             for (int i = 0; i < array.length(); i++) {
                 JSONArray s = array.getJSONArray(i);
-                result.add(new Sentence(s.getString(0), s.getString(1), s.getInt(2)));
+                result.add(new Sentence(s.getString(0), languageTag(s.getString(1)), s.getInt(2)));
             }
         } catch (JSONException e) {
             Log.w(TAG, "Unexpected read-aloud sentences: " + json, e);
@@ -328,9 +344,18 @@ class ReadAloud {
         return result;
     }
 
+    // lang as a well-formed language tag, or "" if it names no language, as
+    // with "und" or a malformed one. Underscores, as in "en_US", are taken for
+    // hyphens.
+    static String languageTag(String lang) {
+        Locale locale = Locale.forLanguageTag(lang.replace('_', '-'));
+        return locale.getLanguage().isEmpty() ? "" : locale.toLanguageTag();
+    }
+
     private void playFromFirstVisible() {
+        int requested = session;
         js("'firstVisible'", value -> {
-            if (state == IDLE) {
+            if (session != requested) {
                 return;
             }
             int first = 0;

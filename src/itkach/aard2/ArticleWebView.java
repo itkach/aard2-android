@@ -60,6 +60,10 @@ public class ArticleWebView extends SearchableWebView {
         }
     };
 
+    void setOnPageStarted(Runnable onPageStarted) {
+        this.onPageStarted = onPageStarted;
+    }
+
     boolean isExternal(Uri uri) {
         String scheme = uri.getScheme();
         String host = uri.getHost();
@@ -80,6 +84,8 @@ public class ArticleWebView extends SearchableWebView {
     private ConnectivityManager connectivityManager;
 
     boolean forceLoadRemoteContent;
+    // Run when the WebView starts loading a new page, not for jumps within one.
+    private Runnable onPageStarted;
 
     @JavascriptInterface
     public void setStyleTitles(String[] titles) {
@@ -147,6 +153,9 @@ public class ArticleWebView extends SearchableWebView {
             @Override
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
                 Log.d(TAG, "onPageStarted: " + url);
+                if (onPageStarted != null) {
+                    onPageStarted.run();
+                }
                 if (url.startsWith("about:")) {
                     return;
                 }

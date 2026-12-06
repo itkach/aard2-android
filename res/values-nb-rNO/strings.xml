@@ -89,6 +89,7 @@
     <string name="action_show_reading">Tilbake til det som leses</string>
     <string name="msg_tts_unavailable">Tekst-til-tale er ikke tilgjengelig</string>
     <string name="msg_tts_no_voice">Ingen tekst-til-tale-stemme for %1$s</string>
+    <string name="msg_nothing_to_read">Ingenting å lese</string>
     <string name="action_load_remote_content">Last inn innhold fra annensteds hen</string>
     <string name="auto_style_title">Auto</string>
     <string name="setting_use_volume_for_nav">Bruk lydstyrkeknapper for navigasjon</string>

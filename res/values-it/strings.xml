@@ -86,6 +86,7 @@ is missing a quantity used in that language, otherwise the app will crash
     <string name="action_show_reading">Torna al punto in lettura</string>
     <string name="msg_tts_unavailable">La sintesi vocale non è disponibile</string>
     <string name="msg_tts_no_voice">Nessuna voce di sintesi disponibile: %1$s</string>
+    <string name="msg_nothing_to_read">Niente da leggere</string>
 <string name="action_load_remote_content">Carica contenuto remoto</string>
 <string name="setting_use_volume_for_nav">Usare i tasti del volume per la navigazione</string>
 <string name="setting_auto_fullscreen_landscape">Passare automaticamente a schermo intero in orizzontale</string>

@@ -106,6 +106,7 @@
     <string name="action_show_reading">Uɣal ɣer tɣuṛi</string>
     <string name="msg_tts_unavailable">Ulac tasemlilt n taɣect</string>
     <string name="msg_tts_no_voice">Ulac taɣect: %1$s</string>
+    <string name="msg_nothing_to_read">Ulac aḍris ara d-yettwaɣṛen</string>
     <string name="action_load_remote_content">Sserked agbur anmeggag</string>
     <string name="auto_style_title">Awurman</string>
     <string name="setting_use_volume_for_nav">Seqdec tiqeffalin n ubleɣ akken ad tinigeḍ</string>

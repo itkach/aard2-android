@@ -88,6 +88,7 @@
     <string name="action_show_reading">Terug naar wat wordt voorgelezen</string>
     <string name="msg_tts_unavailable">Tekst-naar-spraak is niet beschikbaar</string>
     <string name="msg_tts_no_voice">Geen tekst-naar-spraakstem voor %1$s</string>
+    <string name="msg_nothing_to_read">Niets om voor te lezen</string>
     <string name="action_load_remote_content">Externe inhoud laden</string>
     <string name="auto_style_title">Automatisch</string>
     <string name="setting_use_volume_for_nav">Volumeknoppen gebruiken voor navigatie</string>

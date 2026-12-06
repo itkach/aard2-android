@@ -88,6 +88,7 @@
     <string name="action_show_reading">Revenir au passage en cours de lecture</string>
     <string name="msg_tts_unavailable">La synthèse vocale n\'est pas disponible</string>
     <string name="msg_tts_no_voice">Aucune voix de synthèse disponible : %1$s</string>
+    <string name="msg_nothing_to_read">Rien à lire</string>
     <string name="action_load_remote_content">Charger le contenu extérieur</string>
     <string name="auto_style_title">Auto</string>
     <string name="setting_use_volume_for_nav">Utiliser les boutons du volume +/- pour haut/bas</string>

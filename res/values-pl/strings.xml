@@ -82,6 +82,7 @@
     <string name="action_show_reading">Wróć do czytanego fragmentu</string>
     <string name="msg_tts_unavailable">Synteza mowy jest niedostępna</string>
     <string name="msg_tts_no_voice">Brak głosu syntezy mowy: %1$s</string>
+    <string name="msg_nothing_to_read">Brak tekstu do przeczytania</string>
     <string name="action_load_remote_content">Załaduj zdalną zawartość</string>
     <string name="auto_style_title">Automatyczny</string>
     <string name="setting_use_volume_for_nav">Używaj przyciski głośności do nawigacji</string>

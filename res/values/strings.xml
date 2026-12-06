@@ -41,6 +41,7 @@
     <string name="action_show_reading">Back to what\'s being read</string>
     <string name="msg_tts_unavailable">Text-to-speech isn\'t available</string>
     <string name="msg_tts_no_voice">No text-to-speech voice for %1$s</string>
+    <string name="msg_nothing_to_read">Nothing to read</string>
     <string name="select_style">Select style</string>
     <string name="default_style_title">Default</string>
     <string name="subtitle_settings">Settings</string>
