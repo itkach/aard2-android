@@ -134,9 +134,11 @@
       if (!document.getElementById(SENTENCE)) {
         var style = document.createElement('style');
         style.id = SENTENCE;
+        // The sentence is tinted, keeping the page's text color. The word is
+        // solid with its own text color, so it reads in light and dark styles.
         style.textContent =
             '::highlight(' + SENTENCE + '){background-color: rgba(255, 193, 7, 0.2); color: inherit}' +
-            '::highlight(' + WORD + '){background-color: rgba(255, 193, 7, 0.55); color: inherit}';
+            '::highlight(' + WORD + '){background-color: rgb(255, 193, 7); color: black}';
         (document.head || document.documentElement).appendChild(style);
       }
       CSS.highlights.set(SENTENCE, new Highlight(sentence));
