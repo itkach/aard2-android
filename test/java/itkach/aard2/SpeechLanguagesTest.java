@@ -66,15 +66,28 @@ public class SpeechLanguagesTest {
     }
 
     @Test
-    public void textInItsLangIsOneSegment() {
+    public void textWithLangIsAllInIt() {
+        Map<Integer, String> scriptLangs = new HashMap<>(EN_RU);
+        scriptLangs.put(UScript.GREEK, "el");
         assertEquals(Collections.singletonList("Інтеграл (лат. integer — цілий).|uk"),
-                spoken("Інтеграл (лат. integer — цілий).", "uk", Collections.emptyMap()));
+                spoken("Інтеграл (лат. integer — цілий).", "uk", scriptLangs));
+        assertEquals(Collections.singletonList("неон (Ne) — 2,5 ppm, вода|ru"),
+                spoken("неон (Ne) — 2,5 ppm, вода", "ru", scriptLangs));
     }
 
     @Test
-    public void otherScriptInLangTextGetsItsLanguage() {
-        assertEquals(Arrays.asList("Інтеграл (лат. |uk", "integer |en", "— цілий).|uk"),
-                spoken("Інтеграл (лат. integer — цілий).", "uk", EN_RU));
+    public void lettersAndRomanNumeralsDontChangeLanguage() {
+        Map<Integer, String> scriptLangs = new HashMap<>(EN_RU);
+        scriptLangs.put(UScript.GREEK, "el");
+        assertEquals(Collections.singletonList("минералом маггемитом — γ-оксидом железа(III), Марс|ru"),
+                spoken("минералом маггемитом — γ-оксидом железа(III), Марс", "", scriptLangs));
+        assertEquals(Collections.singletonList("достигает −2,94m (при сближении)|ru"),
+                spoken("достигает −2,94m (при сближении)", "", scriptLangs));
+    }
+
+    @Test
+    public void textOfNoWordsIsInItsFirstLettersLanguage() {
+        assertEquals(Collections.singletonList("a|en"), spoken("a", "", EN_RU));
     }
 
     @Test
@@ -104,8 +117,8 @@ public class SpeechLanguagesTest {
     }
 
     @Test
-    public void scriptsCoveredByLangNeedNoLanguage() {
-        assertTrue(SpeechLanguages.resolve(Collections.singletonList("Інтеграл"),
+    public void textWithLangNeedsNoDetection() {
+        assertTrue(SpeechLanguages.resolve(Collections.singletonList("Інтеграл (лат. integer)"),
                 Collections.singletonList("uk"), text -> {
                     throw new AssertionError("nothing to detect");
                 }, Collections.emptyList()).isEmpty());

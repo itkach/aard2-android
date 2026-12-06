@@ -19,17 +19,17 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-// Which language to speak each part of a text in. Text often mixes languages
-// without saying so - a bilingual dictionary entry is English and Russian
-// words in turn, with no lang attribute anywhere - and a text-to-speech engine
-// given such text reads it all in one voice. What can be told apart reliably is
-// the writing system, so text is split where the script changes, and each
-// script gets a language: the text's own lang where that's written in the
-// script, else one detected for the page. Languages that share a script can't
-// be told apart this way. Phonetic transcriptions are left out: the voice says
-// the word anyway. Scripts come from the platform's ICU (android.icu, API 24+;
-// the app's own ICU4J is stripped of the data for this); before that, text is
-// spoken in its lang alone.
+// Which language to speak each part of a text in. Text with a lang attribute
+// is spoken in that language. Text without one often mixes languages - a
+// bilingual dictionary entry is English and Russian words in turn - and a
+// text-to-speech engine given such text reads it all in one voice. What can be
+// told apart reliably is the writing system, so such text is split where the
+// script changes, and each script gets a language detected for the page.
+// Languages that share a script can't be told apart this way. Phonetic
+// transcriptions are left out: the voice says the word anyway. Scripts come
+// from the platform's ICU (android.icu, API 24+; the app's own ICU4J is
+// stripped of the data for this); before that, text without a lang is spoken
+// in the engine's default voice.
 final class SpeechLanguages {
 
     private static final String TAG = SpeechLanguages.class.getSimpleName();
@@ -137,10 +137,10 @@ final class SpeechLanguages {
                 ? -1 : script;
     }
 
-    // A language for each script in texts that isn't covered by its text's
-    // lang: the first one written in the script among those detected for the
-    // texts, else among those detected for that script's words alone, else
-    // among userLangs. Scripts with none are left out.
+    // A language for each script in texts without a lang: the first one
+    // written in the script among those detected for these texts, else among
+    // those detected for that script's words alone, else among userLangs.
+    // Scripts with none are left out.
     static Map<Integer, String> resolve(List<String> texts, List<String> langs,
                                         Detector detector, List<String> userLangs) {
         StringBuilder all = new StringBuilder();
@@ -148,16 +148,18 @@ final class SpeechLanguages {
         // Where the last letter of each script in the current text ends.
         Map<Integer, Integer> wordEnds = new HashMap<>();
         for (int t = 0; t < texts.size(); t++) {
+            if (!langs.get(t).isEmpty()) {
+                continue;
+            }
             String text = texts.get(t);
-            String lang = langs.get(t);
-            boolean uncovered = false;
+            boolean hasLetters = false;
             wordEnds.clear();
             for (int i = 0; i < text.length(); ) {
                 int cp = text.codePointAt(i);
                 int n = Character.charCount(cp);
                 int script = letterScript(cp);
-                if (script >= 0 && !covers(lang, script)) {
-                    uncovered = true;
+                if (script >= 0) {
+                    hasLetters = true;
                     StringBuilder sample = words.get(script);
                     if (sample == null) {
                         sample = new StringBuilder();
@@ -174,7 +176,7 @@ final class SpeechLanguages {
                 }
                 i += n;
             }
-            if (uncovered && all.length() < SAMPLE_LENGTH) {
+            if (hasLetters && all.length() < SAMPLE_LENGTH) {
                 all.append(text).append(' ');
             }
         }
@@ -228,74 +230,114 @@ final class SpeechLanguages {
         return skip;
     }
 
-    // Splits text into the parts to speak, each in one language: lang for
-    // scripts it's written in, else the language scriptLangs has for the
-    // script, else lang. Between two languages, spaces, punctuation and digits
-    // up to the first space go with the language before, the rest with the
-    // language after. Transcriptions and parts with nothing to say are left
-    // out.
+    // Splits text into the parts to speak, each in one language. Text with a
+    // lang is all in it. Text without one is split where the script changes,
+    // each part in the language scriptLangs has for its script, if any. It
+    // takes a word to change the language: a letter on its own or a Roman
+    // numeral is a symbol to the voice already speaking, like a digit. Between
+    // two languages, spaces, punctuation and digits up to the first space go
+    // with the language before, the rest with the language after.
+    // Transcriptions and parts with nothing to say are left out.
     static List<Segment> segments(String text, String lang, Map<Integer, String> scriptLangs) {
         List<Segment> segments = new ArrayList<>();
         boolean[] skip = transcriptions(text);
+        // The segment being built: where it starts (-1 when there's none), its
+        // language once a word has set it, the language of its first letter
+        // for when it has no words, and where its last word ends.
         int start = -1;
         String segmentLang = null;
-        int letterEnd = -1;
+        String firstLetterLang = null;
+        int wordEnd = -1;
         for (int i = 0; i < text.length(); ) {
-            int cp = text.codePointAt(i);
-            int n = Character.charCount(cp);
             if (skip[i]) {
                 if (start >= 0) {
-                    add(segments, text, start, i, segmentLang == null ? lang : segmentLang);
+                    add(segments, text, start, i, segmentLang, firstLetterLang, lang);
                     start = -1;
                     segmentLang = null;
+                    firstLetterLang = null;
+                    wordEnd = -1;
                 }
-                i += n;
+                i++;
                 continue;
             }
             if (start < 0) {
                 start = i;
             }
-            int script = letterScript(cp);
-            if (script >= 0) {
-                if (segmentLang == null) {
-                    segmentLang = langFor(script, lang, scriptLangs);
-                } else if (!covers(segmentLang, script)) {
-                    String next = langFor(script, lang, scriptLangs);
-                    if (!next.equals(segmentLang)) {
-                        int cut = i;
-                        for (int k = letterEnd; k < i; k++) {
-                            if (Character.isWhitespace(text.charAt(k))) {
-                                cut = k + 1;
-                                break;
-                            }
-                        }
-                        add(segments, text, start, cut, segmentLang);
-                        start = cut;
-                        segmentLang = next;
-                    }
-                }
-                letterEnd = i + n;
+            int cp = text.codePointAt(i);
+            int script = lang.isEmpty() ? letterScript(cp) : -1;
+            if (script < 0) {
+                i += Character.charCount(cp);
+                continue;
             }
-            i += n;
+            int end = wordEnd(text, i, script);
+            String wordLang = scriptLangs.get(script);
+            if (wordLang == null) {
+                wordLang = "";
+            }
+            if (firstLetterLang == null) {
+                firstLetterLang = wordLang;
+            }
+            if (isWord(text, i, end)) {
+                if (segmentLang == null) {
+                    segmentLang = wordLang;
+                } else if (!covers(segmentLang, script) && !wordLang.equals(segmentLang)) {
+                    int cut = cut(text, wordEnd, i);
+                    add(segments, text, start, cut, segmentLang, firstLetterLang, lang);
+                    start = cut;
+                    segmentLang = wordLang;
+                    firstLetterLang = wordLang;
+                }
+                wordEnd = end;
+            }
+            i = end;
         }
         if (start >= 0) {
-            add(segments, text, start, text.length(), segmentLang == null ? lang : segmentLang);
+            add(segments, text, start, text.length(), segmentLang, firstLetterLang, lang);
         }
         return segments;
     }
 
-    private static String langFor(int script, String lang, Map<Integer, String> scriptLangs) {
-        if (covers(lang, script)) {
-            return lang;
+    // The end of the word at start: letters of script, and the marks on them.
+    private static int wordEnd(String text, int start, int script) {
+        int i = start;
+        while (i < text.length()) {
+            int cp = text.codePointAt(i);
+            int type = Character.getType(cp);
+            boolean mark = type == Character.NON_SPACING_MARK
+                    || type == Character.COMBINING_SPACING_MARK || type == Character.ENCLOSING_MARK;
+            if (!mark && letterScript(cp) != script) {
+                break;
+            }
+            i += Character.charCount(cp);
         }
-        String scriptLang = scriptLangs.get(script);
-        return scriptLang == null ? lang : scriptLang;
+        return i;
     }
 
-    private static void add(List<Segment> segments, String text, int start, int end, String lang) {
+    private static final Pattern ROMAN_NUMERAL =
+            Pattern.compile("M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})");
+
+    private static boolean isWord(String text, int start, int end) {
+        String word = text.substring(start, end);
+        return word.codePointCount(0, word.length()) > 1 && !ROMAN_NUMERAL.matcher(word).matches();
+    }
+
+    // Where the text between a word in one language (ending at from) and a word
+    // in the next (starting at to) is cut between them.
+    private static int cut(String text, int from, int to) {
+        for (int k = from; k < to; k++) {
+            if (Character.isWhitespace(text.charAt(k))) {
+                return k + 1;
+            }
+        }
+        return to;
+    }
+
+    private static void add(List<Segment> segments, String text, int start, int end,
+                            String segmentLang, String firstLetterLang, String lang) {
         for (int i = start; i < end; i++) {
             if (Character.isLetterOrDigit(text.charAt(i))) {
-                segments.add(new Segment(start, end, lang));
+                segments.add(new Segment(start, end, segmentLang != null ? segmentLang
+                        : firstLetterLang != null ? firstLetterLang : lang));
                 return;
             }
         }
