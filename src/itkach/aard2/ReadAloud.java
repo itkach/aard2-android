@@ -394,7 +394,7 @@ class ReadAloud {
         ended = false;
         current = i;
         next = i;
-        highlight(i, -1, -1);
+        highlightStart(i);
         while (next <= i + LOOKAHEAD && next < sentences.size()) {
             enqueue();
         }
@@ -403,6 +403,11 @@ class ReadAloud {
 
     private void highlight(int sentence, int from, int to) {
         js("'highlight', " + sentence + ", " + from + ", " + to, null);
+    }
+
+    // Highlights a sentence reading starts from, scrolling it into view.
+    private void highlightStart(int sentence) {
+        js("'highlight', " + sentence + ", -1, -1, true", null);
     }
 
     // Queues sentence number next, a segment at a time in its voice, in pieces

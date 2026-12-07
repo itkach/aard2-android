@@ -1,4 +1,4 @@
-(function(command, index, from, to){
+(function(command, index, from, to, reveal){
   // Read-aloud support for ReadAloud.java, which calls this with a command:
   //   'collect' - splits the article's text into sentences and returns them as
   //     [[text, lang, paragraph], ...]. Text is taken per block element
@@ -16,8 +16,9 @@
   //     from to to (offsets in the sentence's text) if from isn't negative.
   //     The page follows the highlight, scrolling to keep it in view, as long
   //     as what was highlighted before is in view: once the reader scrolls it
-  //     away, the page is theirs.
-  //   'reveal' - scrolls the highlight into view.
+  //     away, the page is theirs. With reveal, the page follows regardless,
+  //     scrolling no more than it takes.
+  //   'reveal' - scrolls the highlight into view, no more than it takes.
   //   'clear' - removes the highlights.
   var SENTENCE = 'aard2-reading-sentence';
   var WORD = 'aard2-reading-word';
@@ -81,11 +82,17 @@
     return rect.top >= s.top && rect.bottom <= s.top + s.height * 0.85;
   }
 
-  // Scrolls rect to a fifth down the screen unless it's in view.
-  function keepInView(rect) {
+  // Scrolls rect to a fifth down the screen unless it's in view. Minimal
+  // scrolls just far enough instead: to have it in view, but its top no
+  // higher than the top of the screen.
+  function keepInView(rect, minimal) {
     if (!inView(rect)) {
       var s = visibleArea();
-      window.scrollBy({top: rect.top - s.top - s.height * 0.2, behavior: 'smooth'});
+      var by = rect.top - s.top - s.height * 0.2;
+      if (minimal) {
+        by = Math.min(rect.top - s.top, Math.max(0, rect.bottom - (s.top + s.height * 0.85)));
+      }
+      window.scrollBy({top: by, behavior: 'smooth'});
     }
   }
 
@@ -106,7 +113,7 @@
 
   if (command === 'reveal') {
     if (state.followed) {
-      keepInView(state.followed.getBoundingClientRect());
+      keepInView(state.followed.getBoundingClientRect(), true);
     }
     return;
   }
@@ -129,7 +136,7 @@
     if (!state.sentences[index]) {
       return;
     }
-    var following = !state.followed || inView(state.followed.getBoundingClientRect());
+    var following = reveal || !state.followed || inView(state.followed.getBoundingClientRect());
     var sentence = sentenceRange(index);
     var word = from >= 0 ? sentenceRange(index, from, to) : null;
     if (canHighlight()) {
@@ -153,7 +160,7 @@
     state.followed = word && sentence.getBoundingClientRect().height > visibleArea().height * 0.6
         ? word : sentence;
     if (following) {
-      keepInView(state.followed.getBoundingClientRect());
+      keepInView(state.followed.getBoundingClientRect(), reveal);
     }
     return;
   }
