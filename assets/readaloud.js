@@ -9,6 +9,8 @@
   //     block, or the line in it, a sentence starts in. Text that isn't
   //     rendered - display: none, visibility: hidden, the content of a closed
   //     <details> - is left out, and so are note references (see isNoteRef).
+  //     An image or formula with an aria-label is read as its label (see
+  //     labelOf).
   //   'firstVisible' - the number of the first sentence on screen, or the last
   //     sentence if the screen is past them all.
   //   'isVisible' - whether sentence number index is on screen.
@@ -22,43 +24,133 @@
   //   'clear' - removes the highlights.
   var SENTENCE = 'aard2-reading-sentence';
   var WORD = 'aard2-reading-word';
+  var READING = 'data-aard2-reading';
   var state = window.$aard2ReadAloud || (window.$aard2ReadAloud = {runs: [], sentences: []});
   // state.followed is the range the page scrolls to keep in view: the
   // highlighted sentence, or the word in a sentence taller than most of the
-  // screen.
+  // screen. state.marked are the elements marked as being read (see mark).
+  // state.observer keeps the collected nodes up to date (see collect).
+
+  // What an element that's an image or a formula says, its aria-label, if it
+  // has one: that's what a screen reader reads in place of its content.
+  // MathJax's formulas are labelled this way with their spoken form.
+  function labelOf(el) {
+    var role = (el.getAttribute('role') || '').split(/\s+/)[0];
+    return (role === 'img' || role === 'math') && (el.getAttribute('aria-label') || '').trim();
+  }
+
+  // The DOM position at the start of node, or with atEnd at its end.
+  function edge(node, atEnd) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      return [node, atEnd ? node.length : 0];
+    }
+    var i = Array.prototype.indexOf.call(node.parentNode.childNodes, node);
+    return [node.parentNode, atEnd ? i + 1 : i];
+  }
 
   // The DOM position of offset in a run's text. At the end of a text node
   // and the start of the next one is the same offset; atEnd picks the former,
   // so a range ending there doesn't reach into the next node. An offset in a
   // line break between nodes is at the start of the node after it.
+  // An element read as its label (see labelOf) is gone through whole: an
+  // offset in its label is before it, or after it with atEnd. If the node
+  // has left the page, with nothing taking its place (see collect), the
+  // position is at the end of the node before it, or the start of the one
+  // after.
   function position(run, offset, atEnd) {
-    for (var k = 0; k < run.nodes.length; k++) {
-      var start = run.starts[k];
-      var end = start + run.nodes[k].length;
-      if (atEnd ? offset <= end : offset < end) {
-        return [run.nodes[k], Math.max(0, offset - start)];
+    var k = 0;
+    while (k < run.nodes.length - 1 && (atEnd ? offset > run.ends[k] : offset >= run.ends[k])) {
+      k++;
+    }
+    var node = run.nodes[k];
+    if (node.isConnected) {
+      return node.nodeType === Node.TEXT_NODE
+          ? [node, Math.max(0, Math.min(offset - run.starts[k], node.length))]
+          : edge(node, atEnd);
+    }
+    for (var j = k - 1; j >= 0; j--) {
+      if (run.nodes[j].isConnected) {
+        return edge(run.nodes[j], true);
       }
     }
-    var last = run.nodes[run.nodes.length - 1];
-    return [last, last.length];
+    for (j = k + 1; j < run.nodes.length; j++) {
+      if (run.nodes[j].isConnected) {
+        return edge(run.nodes[j], false);
+      }
+    }
+    return [run.block, 0];
   }
 
-  // The range of sentence i, or of its text from start to end.
-  function sentenceRange(i, start, end) {
-    var sentence = state.sentences[i];
-    var run = state.runs[sentence.run];
+  // Where sentence i's text, or its text from start to end, is in its run's
+  // text: [start, end].
+  function offsets(sentence, start, end) {
     if (start === undefined || start < 0) {
       start = 0;
       end = sentence.map.length;
     }
     start = Math.max(0, Math.min(start, sentence.map.length - 1));
     end = Math.max(start + 1, Math.min(end, sentence.map.length));
-    var a = position(run, sentence.map[start], false);
-    var b = position(run, sentence.map[end - 1] + 1, true);
+    return [sentence.map[start], sentence.map[end - 1] + 1];
+  }
+
+  // The range of sentence i, or of its text from start to end.
+  function sentenceRange(i, start, end) {
+    var sentence = state.sentences[i];
+    var run = state.runs[sentence.run];
+    var o = offsets(sentence, start, end);
+    var a = position(run, o[0], false);
+    var b = position(run, o[1], true);
     var range = document.createRange();
     range.setStart(a[0], a[1]);
     range.setEnd(b[0], b[1]);
     return range;
+  }
+
+  // ::highlight paints only text, which a rendered formula or an image has
+  // none of, so the elements read as their label in sentence i, and in its
+  // text from from to to, are marked with an attribute instead.
+  function mark(i, from, to) {
+    unmark();
+    var sentence = state.sentences[i];
+    var run = state.runs[sentence.run];
+    var spans = [['sentence', offsets(sentence)]];
+    if (from >= 0) {
+      spans.push(['word', offsets(sentence, from, to)]);
+    }
+    spans.forEach(function (span) {
+      for (var k = 0; k < run.nodes.length; k++) {
+        var el = run.nodes[k];
+        if (el.nodeType === Node.ELEMENT_NODE && el.isConnected
+            && run.starts[k] < span[1][1] && run.ends[k] > span[1][0]) {
+          markOne(el, span[0]);
+        }
+      }
+    });
+  }
+
+  // Marks el as in the sentence or the word being read: READING is kind, and
+  // 'whole' for an inline element on one line, which is then marked as a box
+  // around all of it. A formula MathJax draws can be taller than the line,
+  // and an inline element's background covers only the line's height. In
+  // other elements - inline ones broken across lines, which a box would
+  // move, and blocks, as wide as the page - the SVGs or images are marked.
+  function markOne(el, kind) {
+    var whole = el.getAttribute(READING) ? / whole$/.test(el.getAttribute(READING))
+        : getComputedStyle(el).display === 'inline' && el.getClientRects().length === 1;
+    el.setAttribute(READING, kind + (whole ? ' whole' : ''));
+    state.marked.push(el);
+  }
+
+  function unmark() {
+    (state.marked || []).forEach(function (el) { el.removeAttribute(READING); });
+    state.marked = [];
+  }
+
+  function unobserve() {
+    if (state.observer) {
+      state.observer.disconnect();
+      state.observer = null;
+    }
   }
 
   // What's on screen, in the coordinates of getBoundingClientRect(). That's
@@ -97,7 +189,8 @@
   }
 
   // The CSS Custom Highlight API marks a range without touching the DOM. Older
-  // WebViews lack it; reading then goes on without highlights.
+  // WebViews lack it; reading then goes on without highlights, other than
+  // those of the elements read as their label (see mark).
   function canHighlight() {
     return window.CSS && CSS.highlights && window.Highlight;
   }
@@ -107,6 +200,8 @@
       CSS.highlights.delete(SENTENCE);
       CSS.highlights.delete(WORD);
     }
+    unmark();
+    unobserve();
     state.followed = null;
     return;
   }
@@ -139,17 +234,29 @@
     var following = reveal || !state.followed || inView(state.followed.getBoundingClientRect());
     var sentence = sentenceRange(index);
     var word = from >= 0 ? sentenceRange(index, from, to) : null;
+    if (!document.getElementById(SENTENCE)) {
+      var style = document.createElement('style');
+      style.id = SENTENCE;
+      // The sentence is tinted, keeping the page's text color. The word is
+      // solid with its own text color, so it reads in light and dark styles;
+      // MathJax draws formulas in the text color too. See markOne for how
+      // elements read as their label are marked.
+      var sentenceMarked = '[' + READING + '~=sentence]';
+      var wordMarked = '[' + READING + '~=word]';
+      var inLines = ':not([' + READING + '~=whole])';
+      style.textContent =
+          '::highlight(' + SENTENCE + '){background-color: rgba(255, 193, 7, 0.2); color: inherit}' +
+          '::highlight(' + WORD + '){background-color: rgb(255, 193, 7); color: black}' +
+          sentenceMarked + ',' + sentenceMarked + inLines + ' > svg,' + sentenceMarked + inLines + ' > img' +
+          '{background-color: rgba(255, 193, 7, 0.2)}' +
+          wordMarked + ',' + wordMarked + inLines + ' > svg,' + wordMarked + inLines + ' > img' +
+          '{background-color: rgb(255, 193, 7); color: black}' +
+          '[' + READING + '~=whole]{display: inline-block}' +
+          '[' + READING + ']' + inLines + ':has(> svg, > img){background-color: transparent}';
+      (document.head || document.documentElement).appendChild(style);
+    }
+    mark(index, from, to);
     if (canHighlight()) {
-      if (!document.getElementById(SENTENCE)) {
-        var style = document.createElement('style');
-        style.id = SENTENCE;
-        // The sentence is tinted, keeping the page's text color. The word is
-        // solid with its own text color, so it reads in light and dark styles.
-        style.textContent =
-            '::highlight(' + SENTENCE + '){background-color: rgba(255, 193, 7, 0.2); color: inherit}' +
-            '::highlight(' + WORD + '){background-color: rgb(255, 193, 7); color: black}';
-        (document.head || document.documentElement).appendChild(style);
-      }
       CSS.highlights.set(SENTENCE, new Highlight(sentence));
       if (word) {
         CSS.highlights.set(WORD, new Highlight(word));
@@ -166,6 +273,7 @@
   }
 
   // collect
+  unobserve();
   var SKIP = {SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1};
   var blocks = new Map();
   var visible = new Map();
@@ -267,43 +375,56 @@
     return cached;
   }
 
-  // Text is gathered into runs of the same block and lang, with a newline for
-  // each <br>, which isn't in any text node, so run.starts has gaps there.
+  // Text is gathered into runs of the same block and lang: text nodes, and
+  // the labels of elements read as their label, whose content is left out.
+  // run.starts and run.ends are where each node's text is in the run's.
+  // places has where each element read as its label is: [run, node].
+  // There's a newline for each <br>, which isn't in any of them.
   // Whitespace between elements, as in <b>cat</b> <i>dog</i>, goes into the
   // run it's in, whatever its lang, keeping the words around it apart.
   var runs = [];
+  var places = new Map();
   var current = null;
   var walker = document.createTreeWalker(document.body,
-      NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+      NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, function (node) {
+        return node.parentElement && labelOf(node.parentElement)
+            ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      });
   for (var node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (node.nodeType === Node.ELEMENT_NODE) {
-      if (node.tagName === 'BR' && current && current.block === blockOf(node)
-          && isVisible(node)) {
+    var isText = node.nodeType === Node.TEXT_NODE;
+    if (!isText && node.tagName === 'BR') {
+      if (current && current.block === blockOf(node) && isVisible(node)) {
         current.text += '\n';
       }
       continue;
     }
-    var parent = node.parentElement;
-    if (!parent || SKIP[parent.tagName] || !isVisible(parent)) {
+    var label = isText ? '' : labelOf(node);
+    var el = isText ? node.parentElement : node;
+    if (!el || !isText && !label || SKIP[el.tagName] || !isVisible(el)) {
       continue;
     }
-    var block = blockOf(parent);
-    if (inNoteRef(parent, block)) {
+    var block = blockOf(el);
+    if (inNoteRef(el, block)) {
       continue;
     }
-    var lang = langOf(parent);
-    if (!node.nodeValue.trim()) {
+    var lang = langOf(el);
+    var text = label ? ' ' + label + ' '
+        : isPreformatted(el) ? node.nodeValue : node.nodeValue.replace(/[\r\n]/g, ' ');
+    if (!text.trim()) {
       if (!current || current.block !== block) {
         continue;
       }
     } else if (!current || current.block !== block || current.lang !== lang) {
-      current = {block: block, lang: lang, nodes: [], starts: [], text: ''};
+      current = {block: block, lang: lang, nodes: [], starts: [], ends: [], text: ''};
       runs.push(current);
     }
-    current.starts.push(current.text.length);
+    if (label) {
+      places.set(node, [runs.length - 1, current.nodes.length]);
+    }
     current.nodes.push(node);
-    current.text += isPreformatted(parent) ? node.nodeValue
-        : node.nodeValue.replace(/[\r\n]/g, ' ');
+    current.starts.push(current.text.length);
+    current.text += text;
+    current.ends.push(current.text.length);
   }
 
   var segmenters = {};
@@ -389,5 +510,30 @@
   state.runs = runs;
   state.sentences = sentences;
   state.followed = null;
+
+  // Elements read as their label can be replaced after they're collected:
+  // MathJax replaces a formula's element with the rendered formula, labelled
+  // the same, and reading can start before it's done. When a mutation
+  // removes a collected element and adds one with the same label, the new
+  // one takes its place, and its mark if it has one.
+  state.observer = new MutationObserver(function (records) {
+    records.forEach(function (record) {
+      record.removedNodes.forEach(function (gone) {
+        var place = places.get(gone);
+        var added = place && Array.prototype.find.call(record.addedNodes, function (node) {
+          return node.nodeType === Node.ELEMENT_NODE && labelOf(node) === labelOf(gone);
+        });
+        if (added) {
+          places.delete(gone);
+          places.set(added, place);
+          runs[place[0]].nodes[place[1]] = added;
+          if (gone.hasAttribute(READING)) {
+            markOne(added, gone.getAttribute(READING).split(' ')[0]);
+          }
+        }
+      });
+    });
+  });
+  state.observer.observe(document.body, {childList: true, subtree: true});
   return result;
 })
