@@ -33,13 +33,15 @@ class Util {
     // main thread. The returned Future lets a caller cancel work not yet started
     // (a result that still arrives can be ignored by the caller). work should
     // handle its own exceptions if the result must be meaningful; anything that
-    // escapes is logged and delivered as null.
+    // escapes, Errors included, is logged and delivered as null. The executor
+    // would keep a throwable in the Future, which no caller reads, so catching
+    // it hides nothing and still gets the caller its result.
     static <T> Future<?> runAsync(Callable<T> work, Consumer<T> onResult) {
         return BACKGROUND.submit(() -> {
             T result = null;
             try {
                 result = work.call();
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 Log.w(TAG, "Background task failed", e);
             }
             final T delivered = result;

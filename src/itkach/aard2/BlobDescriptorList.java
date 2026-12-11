@@ -250,12 +250,18 @@ final class BlobDescriptorList extends AbstractList<BlobDescriptor> {
             // main thread, as do all list mutations, so the list is never touched
             // concurrently - the background task only reads the store and saves
             // entries not yet in the list.
-            Set<BlobDescriptor> seen = new HashSet<>(list);
-            for (BlobDescriptor bd : loaded) {
-                if (seen.add(bd)) {
-                    list.add(bd);
-                } else {
-                    store.deleteLater(bd.id);
+            // loaded is null if the background part failed, reading the store
+            // or filling in an entry. The list then has only the entries added
+            // meanwhile, and loading still finishes, so the callbacks waiting
+            // for it run.
+            if (loaded != null) {
+                Set<BlobDescriptor> seen = new HashSet<>(list);
+                for (BlobDescriptor bd : loaded) {
+                    if (seen.add(bd)) {
+                        list.add(bd);
+                    } else {
+                        store.deleteLater(bd.id);
+                    }
                 }
             }
             // The disk load plus any entries added while it was in flight can put
