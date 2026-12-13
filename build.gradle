@@ -80,9 +80,10 @@ dependencies {
     api 'androidx.documentfile:documentfile:1.1.0'
     api 'androidx.annotation:annotation:1.11.0'
     api 'com.google.android.material:material:1.14.0'
-    api 'com.fasterxml.jackson.core:jackson-databind:2.22.3'
-    api 'com.fasterxml.jackson.core:jackson-core:2.22.3'
-    api 'com.fasterxml.jackson.core:jackson-annotations:2.22'
+    // Jackson 2.14 and later need Android 8 (API 26), above minSdkVersion
+    api('com.fasterxml.jackson.core:jackson-databind') { version { strictly '2.13.5' } }
+    api('com.fasterxml.jackson.core:jackson-core') { version { strictly '2.13.5' } }
+    api('com.fasterxml.jackson.core:jackson-annotations') { version { strictly '2.13.5' } }
     api project(':slobj')
     api project(':slobber')
 
