@@ -3,6 +3,7 @@ package itkach.aard2;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
@@ -32,7 +33,8 @@ import java.util.Map;
 // Android's speech has no pause: pausing stops
 // the engine and remembers the sentence, and reading goes on from a sentence
 // again. At the end of the article reading pauses, to go on from the
-// beginning. Main thread only.
+// beginning. Speech is at a speed relative to the rate set in the system's
+// text-to-speech settings. Main thread only.
 class ReadAloud {
 
     static final int IDLE = 0;
@@ -92,6 +94,8 @@ class ReadAloud {
     private int collection;
     // Whether the page's sentences are being collected.
     private boolean collecting;
+    // Relative to the system's speech rate: 1 is that rate, 0.5 half of it.
+    private float speed = 1f;
 
     ReadAloud(Context context, Listener listener) {
         this.context = context;
@@ -100,6 +104,19 @@ class ReadAloud {
 
     int getState() {
         return state;
+    }
+
+    // Sets the speed relative to the system's speech rate. The engine takes a
+    // new rate only for text queued after it, so the sentence being spoken
+    // starts over at the new speed.
+    void setSpeed(float speed) {
+        if (this.speed == speed) {
+            return;
+        }
+        this.speed = speed;
+        if (state == PLAYING && !sentences.isEmpty()) {
+            playFrom(current);
+        }
     }
 
     // Reads the page from the first sentence on screen.
@@ -394,11 +411,21 @@ class ReadAloud {
         ended = false;
         current = i;
         next = i;
+        applySpeed();
         highlightStart(i);
         while (next <= i + LOOKAHEAD && next < sentences.size()) {
             enqueue();
         }
         setState(PLAYING);
+    }
+
+    // A rate set by the app replaces the system's rather than scaling it, so
+    // the system's is read each time, in case it changed. The system's is in
+    // hundredths, 100 being the normal rate, which it is when never set.
+    private void applySpeed() {
+        int systemRate = Settings.Secure.getInt(context.getContentResolver(),
+                Settings.Secure.TTS_DEFAULT_RATE, 100);
+        tts.setSpeechRate(systemRate / 100f * speed);
     }
 
     private void highlight(int sentence, int from, int to) {

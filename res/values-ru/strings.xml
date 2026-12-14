@@ -74,6 +74,7 @@
     <string name="action_next_paragraph">Следующий абзац</string>
     <string name="action_previous_paragraph">Предыдущий абзац</string>
     <string name="action_show_reading">Вернуться к читаемому месту</string>
+    <string name="action_reading_speed">Скорость чтения: %1$s</string>
     <string name="msg_tts_unavailable">Синтез речи недоступен</string>
     <string name="msg_tts_no_voice">Нет голоса для синтеза речи: %1$s</string>
     <string name="msg_nothing_to_read">Нечего читать</string>

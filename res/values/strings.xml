@@ -39,6 +39,8 @@
     <string name="action_next_paragraph">Next paragraph</string>
     <string name="action_previous_paragraph">Previous paragraph</string>
     <string name="action_show_reading">Back to what\'s being read</string>
+    <string name="action_reading_speed">Reading speed: %1$s</string>
+    <string name="read_aloud_speed_value" translatable="false">%1$s×</string>
     <string name="msg_tts_unavailable">Text-to-speech isn\'t available</string>
     <string name="msg_tts_no_voice">No text-to-speech voice for %1$s</string>
     <string name="msg_nothing_to_read">Nothing to read</string>

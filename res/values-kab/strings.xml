@@ -104,6 +104,7 @@
     <string name="action_next_paragraph">Taseddaṛt d-iteddun</string>
     <string name="action_previous_paragraph">Taseddaṛt n deffir</string>
     <string name="action_show_reading">Uɣal ɣer tɣuṛi</string>
+    <string name="action_reading_speed">Arured n tɣuṛi: %1$s</string>
     <string name="msg_tts_unavailable">Ulac tasemlilt n taɣect</string>
     <string name="msg_tts_no_voice">Ulac taɣect: %1$s</string>
     <string name="msg_nothing_to_read">Ulac aḍris ara d-yettwaɣṛen</string>

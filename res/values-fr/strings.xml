@@ -86,6 +86,7 @@
     <string name="action_next_paragraph">Paragraphe suivant</string>
     <string name="action_previous_paragraph">Paragraphe précédent</string>
     <string name="action_show_reading">Revenir au passage en cours de lecture</string>
+    <string name="action_reading_speed">Vitesse de lecture : %1$s</string>
     <string name="msg_tts_unavailable">La synthèse vocale n\'est pas disponible</string>
     <string name="msg_tts_no_voice">Aucune voix de synthèse disponible : %1$s</string>
     <string name="msg_nothing_to_read">Rien à lire</string>

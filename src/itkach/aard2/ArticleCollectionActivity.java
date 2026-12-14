@@ -27,6 +27,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -58,6 +59,7 @@ import android.widget.PopupWindow;
 import android.widget.Toast;
 import com.google.android.material.button.MaterialButton;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -424,6 +426,9 @@ public class ArticleCollectionActivity extends AppCompatActivity {
     private ReadAloud readAloud;
     private View readAloudBar;
     private ImageButton readAloudPlay;
+    private TextView readAloudSpeed;
+    // The speeds the read-aloud bar offers, relative to the system's speech rate
+    private static final float[] READ_ALOUD_SPEEDS = {0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f};
 
 
     class ToBlobWithFragment implements ToBlob {
@@ -1295,6 +1300,7 @@ public class ArticleCollectionActivity extends AppCompatActivity {
         if (itemId == R.id.action_read_aloud) {
             if (readAloud == null) {
                 readAloud = new ReadAloud(this, this::onReadAloudStateChanged);
+                readAloud.setSpeed(((Application) getApplication()).readAloudSpeed());
             }
             readAloud.start(webView);
             return true;
@@ -1440,6 +1446,44 @@ public class ArticleCollectionActivity extends AppCompatActivity {
                 readAloud.resume();
             }
         });
+        readAloudSpeed = findViewById(R.id.read_aloud_speed);
+        showReadAloudSpeed(((Application) getApplication()).readAloudSpeed());
+        readAloudSpeed.setOnClickListener(this::chooseReadAloudSpeed);
+    }
+
+    private void chooseReadAloudSpeed(View anchor) {
+        Application app = (Application) getApplication();
+        float current = app.readAloudSpeed();
+        PopupMenu popup = new PopupMenu(this, anchor);
+        Menu menu = popup.getMenu();
+        for (int i = 0; i < READ_ALOUD_SPEEDS.length; i++) {
+            menu.add(Menu.NONE, i, i, speedLabel(READ_ALOUD_SPEEDS[i]))
+                    .setChecked(READ_ALOUD_SPEEDS[i] == current);
+        }
+        menu.setGroupCheckable(Menu.NONE, true, true);
+        popup.setOnMenuItemClickListener(item -> {
+            float speed = READ_ALOUD_SPEEDS[item.getItemId()];
+            app.setReadAloudSpeed(speed);
+            showReadAloudSpeed(speed);
+            if (readAloud != null) {
+                readAloud.setSpeed(speed);
+            }
+            return true;
+        });
+        popup.show();
+    }
+
+    private void showReadAloudSpeed(float speed) {
+        String label = speedLabel(speed);
+        readAloudSpeed.setText(label);
+        readAloudSpeed.setContentDescription(getString(R.string.action_reading_speed, label));
+    }
+
+    // Such as 0.75×, with the locale's decimal separator
+    private String speedLabel(float speed) {
+        NumberFormat format = NumberFormat.getNumberInstance();
+        format.setMaximumFractionDigits(2);
+        return getString(R.string.read_aloud_speed_value, format.format(speed));
     }
 
     private ImageButton readAloudButton(int id, IconMaker.Glyph glyph, Runnable action) {

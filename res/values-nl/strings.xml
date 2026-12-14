@@ -86,6 +86,7 @@
     <string name="action_next_paragraph">Volgende alinea</string>
     <string name="action_previous_paragraph">Vorige alinea</string>
     <string name="action_show_reading">Terug naar wat wordt voorgelezen</string>
+    <string name="action_reading_speed">Voorleessnelheid: %1$s</string>
     <string name="msg_tts_unavailable">Tekst-naar-spraak is niet beschikbaar</string>
     <string name="msg_tts_no_voice">Geen tekst-naar-spraakstem voor %1$s</string>
     <string name="msg_nothing_to_read">Niets om voor te lezen</string>

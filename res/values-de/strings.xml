@@ -83,6 +83,7 @@
     <string name="action_next_paragraph">Nächster Absatz</string>
     <string name="action_previous_paragraph">Vorheriger Absatz</string>
     <string name="action_show_reading">Zurück zur vorgelesenen Stelle</string>
+    <string name="action_reading_speed">Vorlesetempo: %1$s</string>
     <string name="msg_tts_unavailable">Sprachausgabe ist nicht verfügbar</string>
     <string name="msg_tts_no_voice">Keine Sprachausgabe-Stimme für %1$s</string>
     <string name="msg_nothing_to_read">Nichts zum Vorlesen</string>

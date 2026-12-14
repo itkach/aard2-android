@@ -174,4 +174,20 @@
         <item name="android:scaleType">center</item>
     </style>
 
+    <!-- The read-aloud bar's speed button: its speed as text, such as 0.75×,
+         sized and with the ripple of the icon buttons. -->
+    <style name="Widget.Aard2.ReadAloudSpeed" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
 </resources>

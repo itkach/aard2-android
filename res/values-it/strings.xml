@@ -84,6 +84,7 @@ is missing a quantity used in that language, otherwise the app will crash
     <string name="action_next_paragraph">Paragrafo successivo</string>
     <string name="action_previous_paragraph">Paragrafo precedente</string>
     <string name="action_show_reading">Torna al punto in lettura</string>
+    <string name="action_reading_speed">Velocità di lettura: %1$s</string>
     <string name="msg_tts_unavailable">La sintesi vocale non è disponibile</string>
     <string name="msg_tts_no_voice">Nessuna voce di sintesi disponibile: %1$s</string>
     <string name="msg_nothing_to_read">Niente da leggere</string>

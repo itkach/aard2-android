@@ -80,6 +80,7 @@
     <string name="action_next_paragraph">Następny akapit</string>
     <string name="action_previous_paragraph">Poprzedni akapit</string>
     <string name="action_show_reading">Wróć do czytanego fragmentu</string>
+    <string name="action_reading_speed">Szybkość czytania: %1$s</string>
     <string name="msg_tts_unavailable">Synteza mowy jest niedostępna</string>
     <string name="msg_tts_no_voice">Brak głosu syntezy mowy: %1$s</string>
     <string name="msg_nothing_to_read">Brak tekstu do przeczytania</string>

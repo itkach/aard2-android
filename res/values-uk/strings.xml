@@ -79,6 +79,7 @@
     <string name="action_next_paragraph">Наступний абзац</string>
     <string name="action_previous_paragraph">Попередній абзац</string>
     <string name="action_show_reading">Повернутися до місця читання</string>
+    <string name="action_reading_speed">Швидкість читання: %1$s</string>
     <string name="msg_tts_unavailable">Синтез мовлення недоступний</string>
     <string name="msg_tts_no_voice">Немає голосу для синтезу мовлення: %1$s</string>
     <string name="msg_nothing_to_read">Нічого читати</string>

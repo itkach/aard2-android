@@ -163,6 +163,10 @@
                     style="@style/Widget.Aard2.ReadAloudButton"
                     android:contentDescription="@string/action_next_paragraph" />
 
+                <TextView
+                    android:id="@+id/read_aloud_speed"
+                    style="@style/Widget.Aard2.ReadAloudSpeed" />
+
                 <ImageButton
                     android:id="@+id/read_aloud_stop"
                     style="@style/Widget.Aard2.ReadAloudButton"

@@ -104,6 +104,7 @@ public class Application extends android.app.Application {
     static final String PREF_AUTO_PASTE                 = "autoPaste";
     static final String PREF_RECORD_HISTORY             = "recordHistory";
     static final String PREF_AUTO_FULLSCREEN_LANDSCAPE  = "autoFullscreenLandscape";
+    static final String PREF_READ_ALOUD_SPEED           = "readAloudSpeed";
 
     private static final String TAG = Application.class.getSimpleName();
 
@@ -519,6 +520,15 @@ public class Application extends android.app.Application {
 
     void setAutoFullscreenLandscape(boolean value) {
         prefs().edit().putBoolean(Application.PREF_AUTO_FULLSCREEN_LANDSCAPE, value).apply();
+    }
+
+    // Reading aloud's speed, relative to the system's speech rate.
+    float readAloudSpeed() {
+        return prefs().getFloat(Application.PREF_READ_ALOUD_SPEED, 1f);
+    }
+
+    void setReadAloudSpeed(float value) {
+        prefs().edit().putFloat(Application.PREF_READ_ALOUD_SPEED, value).apply();
     }
 
     // Whether the user dismissed the auto-full-screen-in-landscape while in
