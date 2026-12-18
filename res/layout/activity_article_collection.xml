@@ -123,7 +123,7 @@
 
         <!-- Read-aloud controls, shown while an article is being read or reading
              is paused: back to what's being read, previous paragraph,
-             play/pause, next paragraph, stop. Overlaid bottom-center and
+             play/pause, next paragraph, reading speed, stop. Overlaid bottom-center and
              semi-transparent like the floating buttons; the scroll-to-top button
              stays hidden while it's up. -->
         <com.google.android.material.card.MaterialCardView
