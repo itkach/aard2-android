@@ -107,6 +107,25 @@ scalable, styleable, beautiful on any screen.
 <a href="images/math1.webp"><img src="images/math1.webp" width="220" height="468" alt="Math"></a>
 <a href="images/math4.webp"><img src="images/math4.webp" width="220" height="468" alt="Math"></a>
 
+### Read Aloud
+
+Articles can be read aloud with the device's text-to-speech: choose "Read
+aloud" in the article menu. Reading starts from what's on screen. The sentence
+and word being spoken are highlighted, and the article scrolls along with the
+reading until it's scrolled away from. The bar at the bottom returns to what's
+being read, skips to the previous or next paragraph, pauses and resumes, and
+stops reading. The speed button sets the reading speed from 0.25× to 2× the
+rate in the system's text-to-speech settings.
+
+Text is read in the voice for its language. Where a dictionary doesn't say what
+language its text is in, Aard 2 tries to guess. Formulas are read as math in
+dictionaries that include spoken descriptions of them (such as wikipedias
+compiled with [mw2slob](https://github.com/itkach/mw2slob) 1.5 and later for
+supported languages).
+
+<a href="images/read_aloud1.webp"><img src="images/read_aloud1.webp" width="220" height="468" alt="Read aloud in the article menu"></a>
+<a href="images/read_aloud2.webp"><img src="images/read_aloud2.webp" width="220" height="468" alt="Reading aloud"></a>
+
 ### Random Article
 
 Tapping the dice icon in the main view finds a random title in an active
